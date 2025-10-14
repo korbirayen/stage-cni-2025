@@ -123,25 +123,6 @@ analyzer.save_visualizations()
 analyzer.generate_final_report()
 ```
 
-### Key Methods
-
-#### Data Processing
-- `load_and_clean_data()` - Load and clean all data files
-- `merge_data_with_nomenclature()` - Enrich data with classifications
-
-#### Analysis Functions
-- `calculate_staff_evolution()` - Track employee numbers over time
-- `calculate_salary_mass()` - Calculate total salary expenditure
-- `analyze_allowances()` - Detailed allowance analysis
-
-#### Prediction Models
-- `predict_future_trends()` - Multi-model forecasting
-- `_predict_time_series()` - Individual time series prediction
-
-#### Visualization & Reporting
-- `create_visualizations()` - Generate all charts and graphs
-- `generate_final_report()` - Comprehensive JSON report
-- `generate_allowance_report()` - Detailed allowance structure
 
 ## 📈 Analysis Outputs
 
@@ -169,28 +150,6 @@ analyzer.generate_final_report()
 - Budget planning recommendations
 - Risk assessment
 
-### 3. Allowance Reports
-
-#### Format A: Allowance Amounts by Department/Corps/Grade
-```
-+ Department
-  + Corps
-    + Grade
-                2013  2014  ...  2023  2025  2026  2027  2028  2029  2030
-      Allowance1  Amount predictions
-      Allowance2  Amount predictions
-      ...
-```
-
-#### Format B: Number of Allowances by Department/Corps/Grade
-```
-+ Department
-  + Corps
-                2013  2014  ...  2023  2025  2026  2027  2028  2029  2030
-    Grade1      Number of allowances (predicted)
-    Grade2      Number of allowances (predicted)
-    ...
-```
 
 ## 📊 Visualization Dashboard
 
@@ -259,27 +218,8 @@ analyzer.generate_final_report()
 - `visualizations/ministry_comparison.png`
 - `visualizations/allowance_analysis.png`
 
-## 🔧 Configuration & Customization
 
-### Prediction Years
-Modify target years in `salary_analyzer.py`:
-```python
-target_years = [2025, 2026, 2027, 2028, 2029, 2030]
-```
 
-### Visualization Settings
-Customize plots in the `create_visualizations()` method:
-```python
-plt.style.use('seaborn-v0_8')
-sns.set_palette("husl")
-figsize=(15, 12)
-```
-
-### Data Encoding
-For different file encodings:
-```python
-analyzer = SalaryAnalyzer(data_directory=".", encoding='latin-1')
-```
 
 ## 📋 Requirements
 
@@ -297,122 +237,4 @@ seaborn>=0.11.0
 plotly>=5.10.0
 ```
 
-### Data Files
-All `.cleaned.txt` files must be present in the project directory.
 
-## 🚨 Troubleshooting
-
-### Common Issues
-
-#### 1. Large File Loading
-If `tab_paie_13_23.cleaned.txt` is too large:
-- The system loads data in chunks automatically
-- Increase available RAM if needed
-- Consider data sampling for testing
-
-#### 2. Missing Packages
-```powershell
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-#### 3. Encoding Issues
-Try different encodings:
-```python
-analyzer = SalaryAnalyzer(encoding='latin-1')  # or 'cp1252'
-```
-
-#### 4. Memory Issues
-For large datasets:
-- Close other applications
-- Use data sampling for testing
-- Process data in smaller chunks
-
-### Error Messages
-
-#### "Files above 50MB cannot be synchronized"
-This is a VS Code limitation. The system will still process the file correctly.
-
-#### "Import could not be resolved"
-Install the missing package:
-```powershell
-pip install package_name
-```
-
-## 🎯 Use Cases
-
-### Budget Planning
-- Forecast salary mass for next 5 years
-- Identify high-growth departments
-- Plan resource allocation
-
-### Workforce Management
-- Track staff evolution trends
-- Identify recruitment needs
-- Optimize department sizes
-
-### Policy Analysis
-- Analyze allowance distribution
-- Compare ministry performance
-- Assess salary equity
-
-### Risk Assessment
-- Identify potential budget overruns
-- Monitor unusual growth patterns
-- Plan contingency measures
-
-## 🔄 Future Enhancements
-
-### Planned Features
-- [ ] Real-time data integration
-- [ ] Interactive web dashboard
-- [ ] Advanced ML models (LSTM, Prophet)
-- [ ] Automated report generation
-- [ ] Email notifications for predictions
-- [ ] Database integration
-
-### Enhancement Ideas
-- [ ] Seasonal adjustment models
-- [ ] Economic factor integration
-- [ ] Cross-ministry comparison metrics
-- [ ] Performance indicators
-- [ ] Budget optimization algorithms
-
-## 👥 Contributing
-
-### Code Structure
-- `salary_analyzer.py` - Main analysis class
-- `demo_analysis.py` - User interface and demonstrations
-- `allowance_report_generator.py` - Specialized reporting
-- `setup_environment.py` - Environment setup
-- `clean_the_data.py` - Data preprocessing utilities
-
-### Development Guidelines
-1. Follow existing code style
-2. Add docstrings to all functions
-3. Include error handling
-4. Test with sample data
-5. Update documentation
-
-## 📞 Support
-
-### Documentation
-- Code comments and docstrings
-- This README file
-- Demo script examples
-
-### Debugging
-1. Run `setup_environment.py` to check configuration
-2. Use `demo_analysis.py` for step-by-step testing
-3. Check data file integrity
-4. Verify package versions
-
-## 📄 License
-
-This project is developed for the Tunisian government salary analysis system. All rights reserved.
-
----
-
-**System Version**: 1.0  
-**Last Updated**: July 2025  
-**Compatibility**: Python 3.8+, Windows/Linux/macOS
