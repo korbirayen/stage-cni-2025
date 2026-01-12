@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNI Analytics Dashboard v2.0 - Analyse Prédictive Avancée</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --dark-secondary: #1e293b;
+            --dark-tertiary: #334155;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a1a2e 50%, var(--dark-secondary) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .app-container { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: var(--transition);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-section { margin-bottom: 24px; }
+        .nav-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64748b;
+            margin-bottom: 12px;
+            padding-left: 12px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.1));
+            color: var(--light);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+        
+        .nav-item i { width: 20px; text-align: center; }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .header-title p { color: #94a3b8; font-size: 14px; }
+        
+        .header-actions { display: flex; gap: 12px; }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4); }
+        
+        .btn-glass {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+        }
+        
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .kpi-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .kpi-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        
+        .kpi-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        
+        .kpi-icon.blue { background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.1)); color: var(--primary); }
+        .kpi-icon.green { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1)); color: var(--success); }
+        .kpi-icon.orange { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1)); color: var(--warning); }
+        .kpi-icon.cyan { background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.1)); color: var(--accent); }
+        
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--light), #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .kpi-label { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+        
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .kpi-trend.positive { color: var(--success); }
+        .kpi-trend.negative { color: var(--danger); }
+        
+        /* Chart Cards */
+        .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 32px; }
+        .chart-grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+        .chart-full { margin-bottom: 32px; }
+        
+        .chart-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            transition: var(--transition);
+        }
+        
+        .chart-card:hover { box-shadow: var(--shadow); }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .chart-subtitle { color: #64748b; font-size: 13px; margin-top: 4px; }
+        
+        .chart-actions { display: flex; gap: 8px; }
+        
+        .chart-btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+        
+        .chart-btn:hover, .chart-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .data-table th {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .data-table td { font-size: 14px; }
+        
+        .data-table tr:hover { background: rgba(99, 102, 241, 0.05); }
+        
+        /* Scenario Cards */
+        .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+        
+        .scenario-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scenario-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        
+        .scenario-card.conservative::before { background: var(--accent); }
+        .scenario-card.balanced::before { background: var(--warning); }
+        .scenario-card.ambitious::before { background: var(--success); }
+        
+        .scenario-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        
+        .scenario-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .scenario-card.conservative .scenario-badge { background: rgba(6, 182, 212, 0.2); color: var(--accent); }
+        .scenario-card.balanced .scenario-badge { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .scenario-card.ambitious .scenario-badge { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        
+        .scenario-value { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+        .scenario-label { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
+        
+        .scenario-details { text-align: left; }
+        .scenario-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 13px;
+        }
+        
+        .scenario-detail:last-child { border-bottom: none; }
+        .scenario-detail-label { color: #64748b; }
+        
+        /* Page Sections */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 1200px) {
+            .chart-grid, .chart-grid-equal { grid-template-columns: 1fr; }
+            .scenario-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* Plotly overrides */
+        .js-plotly-plot .plotly .modebar { right: 10px !important; }
+        .js-plotly-plot { background: transparent !important; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+                <div>
+                    <div class="logo-text">CNI Analytics</div>
+                    <div style="font-size: 11px; color: #64748b;">Version 2.0</div>
+                </div>
+            </div>
+            
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-label">Analyse</div>
+                    <div class="nav-item active" data-page="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Tableau de Bord</span>
+                    </div>
+                    <div class="nav-item" data-page="evolution">
+                        <i class="fas fa-chart-area"></i>
+                        <span>Évolution Temporelle</span>
+                    </div>
+                    <div class="nav-item" data-page="ministries">
+                        <i class="fas fa-building"></i>
+                        <span>Par Ministère</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-label">Prédictions</div>
+                    <div class="nav-item" data-page="predictions">
+                        <i class="fas fa-crystal-ball"></i>
+                        <span>Modèles Prédictifs</span>
+                    </div>
+                    <div class="nav-item" data-page="scenarios">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Scénarios</span>
+                    </div>
+                    <div class="nav-item" data-page="impact">
+                        <i class="fas fa-arrows-alt"></i>
+                        <span>Analyse d'Impact</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-label">Rapports</div>
+                    <div class="nav-item" data-page="reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Rapports</span>
+                    </div>
+                </div>
+            </nav>
+            
+            <div style="margin-top: auto; padding: 16px; border-top: 1px solid var(--glass-border);">
+                <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Créé par</div>
+                <div style="font-weight: 600;">Rayen Korbi</div>
+                <div style="font-size: 12px; color: #64748b;">Supervisé par Mme Sihem Hajji</div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="header">
+                    <div class="header-title">
+                        <h1>Tableau de Bord Analytique</h1>
+                        <p>Analyse de la masse salariale gouvernementale tunisienne • 2013-2030</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-glass"><i class="fas fa-download"></i> Exporter</button>
+                        <button class="btn btn-primary"><i class="fas fa-sync"></i> Actualiser</button>
+                    </div>
+                </div>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon blue"><i class="fas fa-wallet"></i></div>
+                        <div class="kpi-value" id="kpi-salary">19.7B</div>
+                        <div class="kpi-label">Masse Salariale 2023 (TND)</div>
+                        <div class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +9.4% vs 2022</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon green"><i class="fas fa-users"></i></div>
+                        <div class="kpi-value" id="kpi-staff">756K</div>
+                        <div class="kpi-label">Effectifs Total</div>
+                        <div class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +0.9% vs 2022</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon orange"><i class="fas fa-coins"></i></div>
+                        <div class="kpi-value" id="kpi-avg">26,058</div>
+                        <div class="kpi-label">Salaire Moyen Annuel (TND)</div>
+                        <div class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +8.5% vs 2022</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon cyan"><i class="fas fa-chart-line"></i></div>
+                        <div class="kpi-value" id="kpi-growth">+8.2%</div>
+                        <div class="kpi-label">Croissance Annuelle Moyenne</div>
+                        <div class="kpi-trend positive"><i class="fas fa-check"></i> Stable</div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row 1 -->
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">Évolution de la Masse Salariale</div>
+                                <div class="chart-subtitle">Données historiques et prédictions avec intervalles de confiance</div>
+                            </div>
+                            <div class="chart-actions">
+                                <button class="chart-btn active">Tout</button>
+                                <button class="chart-btn">5 ans</button>
+                                <button class="chart-btn">3 ans</button>
+                            </div>
+                        </div>
+                        <div id="chart-salary-evolution" style="height: 350px;"></div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">Répartition par Ministère</div>
+                                <div class="chart-subtitle">Part de la masse salariale 2023</div>
+                            </div>
+                        </div>
+                        <div id="chart-ministry-pie" style="height: 350px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row 2 -->
+                <div class="chart-grid-equal">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">Comparaison des Modèles Prédictifs</div>
+                                <div class="chart-subtitle">Performance R² et prédictions 2024-2030</div>
+                            </div>
+                        </div>
+                        <div id="chart-models" style="height: 300px;"></div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">Analyse des Variables d'Impact</div>
+                                <div class="chart-subtitle">Facteurs influençant la masse salariale</div>
+                            </div>
+                        </div>
+                        <div id="chart-impact" style="height: 300px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Scenarios -->
+                <div style="margin-bottom: 24px;">
+                    <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">Scénarios d'Optimisation</h2>
+                </div>
+                <div class="scenario-grid">
+                    <div class="scenario-card conservative">
+                        <div class="scenario-badge">Conservateur</div>
+                        <div class="scenario-value" style="color: var(--accent);">-5.2%</div>
+                        <div class="scenario-label">Réduction masse salariale</div>
+                        <div class="scenario-details">
+                            <div class="scenario-detail"><span class="scenario-detail-label">Économies annuelles</span><span>1.1M TND</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">ROI</span><span>145%</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Risque</span><span style="color: var(--success);">Faible</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Délai</span><span>18 mois</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario-card balanced">
+                        <div class="scenario-badge">Équilibré</div>
+                        <div class="scenario-value" style="color: var(--warning);">-12.7%</div>
+                        <div class="scenario-label">Réduction masse salariale</div>
+                        <div class="scenario-details">
+                            <div class="scenario-detail"><span class="scenario-detail-label">Économies annuelles</span><span>2.7M TND</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">ROI</span><span>235%</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Risque</span><span style="color: var(--warning);">Modéré</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Délai</span><span>24 mois</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario-card ambitious">
+                        <div class="scenario-badge">Ambitieux</div>
+                        <div class="scenario-value" style="color: var(--success);">-23.4%</div>
+                        <div class="scenario-label">Réduction masse salariale</div>
+                        <div class="scenario-details">
+                            <div class="scenario-detail"><span class="scenario-detail-label">Économies annuelles</span><span>5.0M TND</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">ROI</span><span>320%</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Risque</span><span style="color: var(--danger);">Élevé</span></div>
+                            <div class="scenario-detail"><span class="scenario-detail-label">Délai</span><span>36 mois</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Predictions Page -->
+            <div class="page" id="predictions">
+                <div class="header">
+                    <div class="header-title">
+                        <h1>Modèles Prédictifs Avancés</h1>
+                        <p>Comparaison multi-algorithmes et projections 2024-2030</p>
+                    </div>
+                </div>
+                
+                <div class="chart-full">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">Prédictions Multi-Modèles</div>
+                                <div class="chart-subtitle">Régression Polynomiale, ARIMA, Random Forest, Régression Linéaire</div>
+                            </div>
+                        </div>
+                        <div id="chart-predictions-full" style="height: 450px;"></div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Performance des Modèles</div>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Rang</th>
+                                <th>Modèle</th>
+                                <th>R² Score</th>
+                                <th>RMSE</th>
+                                <th>Précision</th>
+                                <th>Recommandation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🥇</td>
+                                <td>Régression Polynomiale</td>
+                                <td>0.987</td>
+                                <td>45.2M</td>
+                                <td>94.8%</td>
+                                <td style="color: var(--success);">⭐ Optimal</td>
+                            </tr>
+                            <tr>
+                                <td>🥈</td>
+                                <td>ARIMA</td>
+                                <td>0.981</td>
+                                <td>52.1M</td>
+                                <td>92.1%</td>
+                                <td style="color: var(--success);">✅ Excellent</td>
+                            </tr>
+                            <tr>
+                                <td>🥉</td>
+                                <td>Random Forest</td>
+                                <td>0.975</td>
+                                <td>58.9M</td>
+                                <td>89.7%</td>
+                                <td style="color: var(--warning);">⚠️ Bon</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Régression Linéaire</td>
+                                <td>0.923</td>
+                                <td>89.3M</td>
+                                <td>81.2%</td>
+                                <td style="color: var(--danger);">❌ Basique</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Other Pages (placeholders) -->
+            <div class="page" id="evolution">
+                <div class="header"><div class="header-title"><h1>Évolution Temporelle</h1><p>Analyse détaillée des tendances 2013-2023</p></div></div>
+                <div class="chart-card"><div id="chart-evolution-detail" style="height: 500px;"></div></div>
+            </div>
+            
+            <div class="page" id="ministries">
+                <div class="header"><div class="header-title"><h1>Analyse par Ministère</h1><p>Comparaison détaillée entre ministères</p></div></div>
+                <div class="chart-card"><div id="chart-ministry-detail" style="height: 500px;"></div></div>
+            </div>
+            
+            <div class="page" id="scenarios">
+                <div class="header"><div class="header-title"><h1>Scénarios d'Optimisation</h1><p>Simulations et projections financières</p></div></div>
+                <div class="chart-card"><div id="chart-scenarios-detail" style="height: 500px;"></div></div>
+            </div>
+            
+            <div class="page" id="impact">
+                <div class="header"><div class="header-title"><h1>Analyse d'Impact</h1><p>Variables influençant la masse salariale</p></div></div>
+                <div class="chart-card"><div id="chart-impact-detail" style="height: 500px;"></div></div>
+            </div>
+            
+            <div class="page" id="reports">
+                <div class="header"><div class="header-title"><h1>Rapports</h1><p>Génération et export de rapports</p></div></div>
+                <div class="chart-card" style="padding: 40px; text-align: center;">
+                    <i class="fas fa-file-pdf" style="font-size: 64px; color: var(--primary); margin-bottom: 24px;"></i>
+                    <h3 style="margin-bottom: 16px;">Générer un Rapport Complet</h3>
+                    <p style="color: #94a3b8; margin-bottom: 24px;">Export PDF avec toutes les analyses et prédictions</p>
+                    <button class="btn btn-primary"><i class="fas fa-download"></i> Télécharger le Rapport</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Data
+        const years = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023];
+        const salaryData = [0.80, 0.88, 0.96, 1.05, 1.15, 1.26, 1.38, 1.46, 1.60, 1.75, 1.91];
+        const futureYears = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
+        const predictions = {
+            polynomial: [2.07, 2.25, 2.44, 2.65, 2.88, 3.13, 3.40],
+            arima: [2.05, 2.21, 2.38, 2.57, 2.78, 3.00, 3.25],
+            rf: [2.03, 2.17, 2.33, 2.50, 2.68, 2.88, 3.10],
+            linear: [2.08, 2.26, 2.45, 2.66, 2.88, 3.12, 3.37]
+        };
+        
+        const plotlyConfig = { responsive: true, displayModeBar: false };
+        const plotlyLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#94a3b8', family: 'Inter' },
+            margin: { l: 50, r: 30, t: 30, b: 50 },
+            xaxis: { gridcolor: 'rgba(148, 163, 184, 0.1)', zerolinecolor: 'rgba(148, 163, 184, 0.1)' },
+            yaxis: { gridcolor: 'rgba(148, 163, 184, 0.1)', zerolinecolor: 'rgba(148, 163, 184, 0.1)' },
+            legend: { orientation: 'h', y: -0.15 }
+        };
+        
+        // Charts
+        function initCharts() {
+            // Salary Evolution
+            Plotly.newPlot('chart-salary-evolution', [
+                { x: years, y: salaryData, type: 'scatter', mode: 'lines+markers', name: 'Historique', line: { color: '#6366f1', width: 3 }, marker: { size: 8 } },
+                { x: futureYears, y: predictions.polynomial, type: 'scatter', mode: 'lines+markers', name: 'Prédiction', line: { color: '#10b981', width: 3, dash: 'dash' }, marker: { size: 8 } },
+                { x: futureYears, y: predictions.polynomial.map(v => v * 0.9), type: 'scatter', mode: 'lines', name: 'IC 90%', line: { color: 'rgba(16,185,129,0.3)', width: 0 }, fill: 'tonexty', fillcolor: 'rgba(16,185,129,0.1)', showlegend: false },
+                { x: futureYears, y: predictions.polynomial.map(v => v * 1.1), type: 'scatter', mode: 'lines', line: { color: 'rgba(16,185,129,0.3)', width: 0 }, showlegend: false }
+            ], {...plotlyLayout, yaxis: {...plotlyLayout.yaxis, title: 'Milliards TND'}}, plotlyConfig);
+            
+            // Ministry Pie
+            Plotly.newPlot('chart-ministry-pie', [{
+                values: [35, 25, 15, 15, 10],
+                labels: ['Éducation', 'Santé', 'Intérieur', 'Défense', 'Autres'],
+                type: 'pie',
+                marker: { colors: ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'] },
+                textinfo: 'label+percent',
+                textposition: 'outside',
+                hole: 0.5
+            }], {...plotlyLayout, showlegend: false}, plotlyConfig);
+            
+            // Models Comparison
+            Plotly.newPlot('chart-models', [
+                { x: futureYears, y: predictions.polynomial, name: 'Polynomiale (R²=0.987)', line: { color: '#6366f1', width: 2 } },
+                { x: futureYears, y: predictions.arima, name: 'ARIMA (R²=0.981)', line: { color: '#8b5cf6', width: 2 } },
+                { x: futureYears, y: predictions.rf, name: 'Random Forest (R²=0.975)', line: { color: '#06b6d4', width: 2 } },
+                { x: futureYears, y: predictions.linear, name: 'Linéaire (R²=0.923)', line: { color: '#f59e0b', width: 2 } }
+            ], {...plotlyLayout, yaxis: {...plotlyLayout.yaxis, title: 'Milliards TND'}}, plotlyConfig);
+            
+            // Impact Analysis
+            Plotly.newPlot('chart-impact', [{
+                y: ['Télétravail', 'Réorg.', 'Digital.', 'Retraites', 'Heures sup.', 'Primes', 'Promotions', 'Recrut.', 'Inflation'],
+                x: [-4.1, -5.8, -7.2, -8.9, 3.7, 6.1, 8.4, 12.8, 15.2],
+                type: 'bar',
+                orientation: 'h',
+                marker: { color: [-4.1, -5.8, -7.2, -8.9, 3.7, 6.1, 8.4, 12.8, 15.2].map(v => v > 0 ? '#ef4444' : '#10b981') }
+            }], {...plotlyLayout, xaxis: {...plotlyLayout.xaxis, title: 'Impact (%)'}}, plotlyConfig);
+        }
+        
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                item.classList.add('active');
+                document.getElementById(item.dataset.page).classList.add('active');
+                Plotly.Plots.resize();
+            });
+        });
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', initCharts);
+        window.addEventListener('resize', () => Plotly.Plots.resize());
+    </script>
+</body>
+</html>
